@@ -3,21 +3,26 @@ trigger: none
 pool:
   vmImage: ubuntu-latest
 
-variables:
-
-- group: Azure-Library
-
+# Runtime Parameters (Prompted when pipeline starts)
+parameters:
 - name: RESOURCE_GROUP
   displayName: Resource Group Name
-  value: ""
+  type: string
+  default: rg-demo
 
 - name: STORAGE_ACCOUNT
   displayName: Storage Account Name
-  value: ""
+  type: string
+  default: mystorage12345
 
 - name: PROJECT_NAME
   displayName: Project Name
-  value: ""
+  type: string
+  default: AzureCLIProject
+
+# Variable Group
+variables:
+- group: Azure-Library
 
 steps:
 
@@ -30,19 +35,23 @@ steps:
     azureSubscription: 'Azure-Service-Connection'
     scriptType: bash
     scriptLocation: inlineScript
-
     inlineScript: |
 
       chmod +x scripts/deploy.sh
 
-      export RESOURCE_GROUP=$(RESOURCE_GROUP)
-      export STORAGE_ACCOUNT=$(STORAGE_ACCOUNT)
-      export PROJECT_NAME=$(PROJECT_NAME)
+      export RESOURCE_GROUP="${{ parameters.RESOURCE_GROUP }}"
+      export STORAGE_ACCOUNT="${{ parameters.STORAGE_ACCOUNT }}"
+      export PROJECT_NAME="${{ parameters.PROJECT_NAME }}"
 
       export LOCATION="$(LOCATION)"
       export STORAGE_SKU="$(STORAGE_SKU)"
       export ENVIRONMENT="$(ENVIRONMENT)"
       export COMPANY="$(COMPANY)"
+
+      echo "Resource Group : $RESOURCE_GROUP"
+      echo "Storage Account: $STORAGE_ACCOUNT"
+      echo "Project Name   : $PROJECT_NAME"
+      echo "Location       : $LOCATION"
 
       az account show
 
