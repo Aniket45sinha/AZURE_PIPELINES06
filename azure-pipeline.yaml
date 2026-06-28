@@ -1,0 +1,49 @@
+trigger: none
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+
+- group: Azure-Library
+
+- name: RESOURCE_GROUP
+  displayName: Resource Group Name
+  value: ""
+
+- name: STORAGE_ACCOUNT
+  displayName: Storage Account Name
+  value: ""
+
+- name: PROJECT_NAME
+  displayName: Project Name
+  value: ""
+
+steps:
+
+- checkout: self
+
+- task: AzureCLI@2
+  displayName: Azure CLI Login and Deployment
+
+  inputs:
+    azureSubscription: 'Azure-Service-Connection'
+    scriptType: bash
+    scriptLocation: inlineScript
+
+    inlineScript: |
+
+      chmod +x scripts/deploy.sh
+
+      export RESOURCE_GROUP=$(RESOURCE_GROUP)
+      export STORAGE_ACCOUNT=$(STORAGE_ACCOUNT)
+      export PROJECT_NAME=$(PROJECT_NAME)
+
+      export LOCATION="$(LOCATION)"
+      export STORAGE_SKU="$(STORAGE_SKU)"
+      export ENVIRONMENT="$(ENVIRONMENT)"
+      export COMPANY="$(COMPANY)"
+
+      az account show
+
+      ./scripts/deploy.sh
